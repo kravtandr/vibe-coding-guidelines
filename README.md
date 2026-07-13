@@ -1,5 +1,10 @@
 # vibe-coding-guidelines
 
+> **Are you a coding agent?** Stop here and read
+> [AGENTS-GUIDE.md](AGENTS-GUIDE.md) instead — it is the normative setup
+> procedure you must follow. This README is the human-facing overview and
+> is not sufficient to apply the guidelines.
+
 A reference repository for installing a consistent, verifiable AI-assisted
 development workflow into other repositories. It is a **playbook**: an
 agent-facing setup guide plus canonical templates. It is **not** an
