@@ -10,7 +10,12 @@ synchronization service.
 
 - Root `AGENTS.md` with concrete, testable agent behavior rules: exact
   project commands, quality gates with explicit applicability, ADR
-  triggers, and a fail-closed deployment policy.
+  triggers, and a fail-closed deployment policy. `AGENTS.md` is the
+  single universal rules file even when one repository is worked on by
+  several agents: Codex CLI discovers it natively, Claude Code reads it
+  through a one-line `CLAUDE.md` import adapter (`@AGENTS.md`), and any
+  other adapter only references it — rules are never duplicated per
+  agent.
 - A deployment runbook (`DEPLOYMENT.md`) that blocks deployment while it
   is incomplete.
 - An adoption ADR recording the source revision and every material

@@ -158,10 +158,17 @@ file**.
 
 ### Agent-rule placement
 
-Every project receives root `AGENTS.md`. Additional targets follow this
-table; before relying on any agent-specific path, verify it against
-current primary documentation (see `docs/adr/0002-baseline-agent-surface.md`
-for the surfaces verified for this release).
+Every project receives root `AGENTS.md`, and it remains the single
+source of rule content no matter how many agents the project uses. When
+several agents are in use (for example Codex CLI and Claude Code in the
+same repository), evaluate this table once per selected agent surface:
+agents that discover `AGENTS.md` natively get nothing extra, and every
+other selected agent gets only the smallest verified adapter that
+*references* `AGENTS.md` — an adapter or mirror must never fork or
+reword the rules. Before relying on any agent-specific path, verify it
+against current primary documentation (see
+`docs/adr/0002-baseline-agent-surface.md` for the surfaces verified for
+this release).
 
 | Detected state | Required behavior |
 | --- | --- |
