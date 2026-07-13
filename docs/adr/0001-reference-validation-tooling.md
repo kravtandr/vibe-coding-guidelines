@@ -29,8 +29,8 @@ GitHub Actions.
 - Canonical local verification command: `python3 scripts/validate.py`
   (Python 3.10+, no third-party dependencies). CI runs the identical
   command plus the unit tests.
-- Checks always executed: required file structure; unexpected `{{...}}`
-  placeholders anywhere and known placeholders outside `templates/` and
+- Checks always executed: required file structure; unexpected
+  double-curly placeholders anywhere and known placeholders outside `templates/` and
   `AGENTS-GUIDE.md`; placeholder consistency between `templates/AGENTS.md`
   (must contain exactly the declared set) and `AGENTS-GUIDE.md` (must
   document every token); internal Markdown links.
