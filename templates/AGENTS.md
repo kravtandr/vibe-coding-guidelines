@@ -95,13 +95,25 @@ runs the same canonical commands recorded in the table above.
 
 Deployment status: {{DEPLOYMENT_STATUS}}
 
-The runbook is `DEPLOYMENT.md`. Setup and routine coding work never
-deploy. Any deployment request requires the runbook to be `READY` for the
-target environment plus current access, passing pre-deployment gates for
-the exact revision, and — for production — explicit user approval after
-the destination, revision, command, evidence, and rollback plan have been
-presented. Incomplete or ambiguous runbook content means deployment is
-prohibited.
+The runbook is `DEPLOYMENT.md`. Setup never deploys. Any deployment
+requires the runbook to be `READY` for the target environment plus
+current access and passing pre-deployment gates for the exact revision.
+Incomplete or ambiguous runbook content means deployment to that
+environment is prohibited.
+
+**Dev environment.** When a dev environment exists and its runbook
+section is `READY`, frontend or logic changes that need live
+verification MAY be deployed to dev immediately, on the agent's own
+initiative, without asking for approval. Follow the runbook's dev deploy
+steps and run its post-deployment checks; report each dev deployment
+(revision and check results) in the completion report. If no dev
+environment exists, this permission does not apply.
+
+**Production.** Production deployments happen only on an explicit user
+request — never on the agent's own initiative — and additionally require
+explicit user approval after the destination, revision, command,
+evidence, and rollback plan have been presented. A dev deployment is
+never authorization to deploy the same change to production.
 
 ## Monorepo and component scope
 

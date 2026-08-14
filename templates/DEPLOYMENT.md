@@ -19,10 +19,18 @@ Every concrete deployment request additionally requires, at that moment:
 - current access and valid credentials for the exact target;
 - passing pre-deployment gates for the exact revision or artifact;
 - an applicable change window, if the project defines one;
-- for production: a verified test or staging deployment when this project
+- for a dev environment: no per-request user approval — when the dev
+  section below is `READY`, an agent may deploy frontend or logic
+  changes that need live verification to dev on its own initiative
+  (authorization comes from the project's agent rules; all other
+  preconditions above still apply, as do the dev deploy steps and
+  post-deployment checks);
+- for production: an explicit user request for this specific deployment,
+  a verified test or staging deployment when this project
   requires it, a documented rollback plan, and explicit user approval
   given after the destination, revision, command, evidence, and rollback
-  plan have been presented.
+  plan have been presented. A completed dev deployment never substitutes
+  for production approval.
 
 Deployment is prohibited while any applicable placeholder, `TODO`,
 ambiguous step, unknown target, unknown artifact, missing rollback,
@@ -63,8 +71,10 @@ them.>
 ### Approval requirements
 
 <Who must approve deployments to this environment and how approval is
-recorded. For production this always includes explicit user approval at
-request time.>
+recorded. For production this always includes an explicit user request
+and explicit user approval at request time. For a `READY` dev
+environment, agent-initiated deployment of changes needing live
+verification requires no per-request approval.>
 
 <Repeat the "Environment" section per environment. Delete angle-bracket
 prompts when instantiating; an unresolved prompt means this runbook is

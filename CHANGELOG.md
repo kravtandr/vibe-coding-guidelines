@@ -19,6 +19,12 @@ First release. Scope:
   five-field provenance header.
 - Deployment runbook template `templates/DEPLOYMENT.md` with fail-closed
   readiness states, and ADR template `templates/adr/0000-template.md`.
+- Split deployment policy by environment: when a `READY` dev environment
+  exists, agents may deploy frontend or logic changes that need live
+  verification to dev on their own initiative, without per-request
+  approval; production deployments still require an explicit user
+  request and explicit user approval, and a dev deployment never
+  substitutes for production approval.
 - Agent-facing setup guide `AGENTS-GUIDE.md`: authority and status rules,
   read-only audit, decision tables, application procedure, verification
   and idempotency checks, fixed completion-report template.
