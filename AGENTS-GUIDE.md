@@ -159,6 +159,8 @@ file**.
       approval; unknown side effects make that baseline result `NOT_RUN`
       with the reason reported.
 - [ ] Existing CI, hosting platform, hooks, ADRs, deployment docs.
+- [ ] Existing metrics, exporters, data sources, dashboards and any recorded
+      monitoring decision. Inspect project files, not live services.
 - [ ] Generated files, symlinks, collisions, locally modified targets.
 - [ ] Visible permissions or missing access for external repository
       settings.
@@ -282,6 +284,21 @@ The initial setup request approves ordinary local edits in this proposal.
 Conflicting policy, new dependencies, destructive replacement, and
 external changes still need explicit approval per Part 1.
 
+#### Optional monitoring
+
+In the proposal, summarize existing monitoring. Unless the owner has already
+made a choice, ask once in their language before making changes:
+
+> Would you like Prometheus metrics, Grafana dashboards using an existing
+> data source, both, or no changes to monitoring?
+
+- For selected components, reuse existing infrastructure. Clarify the
+  metrics and data source if needed. Propose the smallest set of changes,
+  including any dependencies and verification steps. Get approval before
+  applying them. A request for metrics does not authorize deploying services.
+- If declined or unanswered, leave monitoring untouched and continue setup.
+  This optional choice is not a gate and does not block setup.
+
 ### Phase 4 checklist — decisions and commands
 
 - [ ] Reuse the project's existing ADR convention or create the ADR
@@ -290,7 +307,9 @@ external changes still need explicit approval per Part 1.
       0001 is free); reuse an equivalent accepted ADR instead of
       duplicating it.
 - [ ] Record reference revision, selected agent targets, gate
-      applicability, and any new tooling decision.
+      applicability, and any new tooling decision. Record explicit monitoring
+      choices in the adoption ADR and reuse them on re-runs unless the owner
+      requests a change. Do not record silence as a decision.
 - [ ] For new tooling: obtain owner approval and record the decision
       before or with installation.
 - [ ] Establish and baseline the canonical commands before embedding them

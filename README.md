@@ -43,9 +43,12 @@ replace the URL with `/path/to/vibe-coding-guidelines`.
 
 > Use the AI-assisted development guidelines from
 > `https://github.com/kravtandr/vibe-coding-guidelines` at tag `v0.2.0`.
-> Read `AGENTS-GUIDE.md`, audit this project, show the proposed artifacts
-> and gate matrix, then apply the setup. Preserve existing instructions
-> and configuration. Record the source revision and verification evidence.
+> Read `AGENTS-GUIDE.md`, audit this project and show the proposed artifacts
+> and gate matrix. Check existing monitoring. Unless already decided, ask
+> whether I want Prometheus metrics, Grafana dashboards, both or no changes
+> to monitoring. Apply the setup, adding only monitoring changes I approve.
+> Preserve existing instructions and configuration. Record the source
+> revision and verification evidence.
 
 Resolve a tag to its full commit SHA and record that SHA in the adoption
 ADR and provenance header of the installed `AGENTS.md`. Never record a
