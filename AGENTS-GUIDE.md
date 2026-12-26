@@ -159,6 +159,9 @@ file**.
       approval; unknown side effects make that baseline result `NOT_RUN`
       with the reason reported.
 - [ ] Existing CI, hosting platform, hooks, ADRs, deployment docs.
+- [ ] Identify services intended for deployment, even without a live target.
+      Inventory image builds, Docker Compose files and K3s-compatible
+      Kubernetes resources. Ask the owner if deployment intent is unclear.
 - [ ] Existing metrics, exporters, data sources, dashboards and any recorded
       monitoring decision. Inspect project files, not live services.
 - [ ] Generated files, symlinks, collisions, locally modified targets.
@@ -322,6 +325,8 @@ made a choice, ask once in their language before making changes:
       a separate required artifact.
 - [ ] Fill the short project map and verify on-demand documentation paths
       and skill triggers. Add only necessary import adapters.
+- [ ] For every deployable service, prepare both launch configurations
+      described below. Reuse shared files rather than duplicating them.
 - [ ] Create or merge `DEPLOYMENT.md`. Identify the designated dev
       environment or its confirmed absence. Mark missing facts `BLOCKED`;
       do not override conflicting approval policies. Match the overall
@@ -345,7 +350,8 @@ made a choice, ask once in their language before making changes:
 | A required gate needs a new dependency | Propose it with alternatives; ADR per triggers; wait for approval. | `BLOCKED` until approved |
 | CI applies but the platform cannot be determined | Do not guess or generate multiple platform configs. | `BLOCKED` |
 | ADR numbering already exists | Use the next free identifier. | `CREATED` or `UNCHANGED` |
-| No deployment target exists | Create or preserve a runbook recording why deployment is `N/A`. | Artifact as appropriate; runbook `N/A` |
+| No deployable service and no deployment target | Record why deployment is `N/A`; do not create container infrastructure. | Runbook `N/A` |
+| Service intended for deployment | Prepare both Docker Compose and K3s, even if no environment is provisioned yet. Report each configuration separately. | `CREATED`, `MERGED`, `UNCHANGED`, or `BLOCKED` per configuration |
 | Deployment exists but facts are incomplete | Preserve explicit blockers; prohibit deployment to affected targets. | Artifact `CREATED`/`MERGED`/`UNCHANGED`; runbook `BLOCKED` |
 | Setup re-run after local adaptation | Preserve local content; report ambiguous changes. | `UNCHANGED`, `MERGED`, or `BLOCKED` |
 
@@ -382,11 +388,24 @@ known but cannot be inspected, report `REQUIRED` / `NOT_RUN`. If observed
 but not enforced, report `REQUIRED` / `FAIL`. Name the exact owner action.
 If the required control is not yet defined, use `BLOCKED` / `NOT_RUN`.
 
-**Deployment.** Setup and updates never deploy. Install the substantial-change
-dev rule from [templates/AGENTS.md](templates/AGENTS.md) and assess only
-runbook completeness per [templates/DEPLOYMENT.md](templates/DEPLOYMENT.md).
-Do not ask for per-deployment dev approval or infer production approval.
-Runtime prerequisites are checked at deployment, not stored as readiness.
+**Service startup.** Apply the [deployment rules](templates/AGENTS.md#deployment)
+to each service, not to unrelated libraries, documentation or local tools.
+Prepare working, repository-tracked configuration, not just instructions:
+
+- **Docker Compose:** a Compose file that starts the service. Define its
+  dependencies or configure connections to existing ones.
+- **K3s:** Kubernetes manifests, a Kustomize overlay or a Helm chart that
+  defines the appropriate workload and any required networking and storage.
+
+Use the same service revision and configuration contract for both. Provide
+or reuse a reproducible image build or pinned image. Extend existing project
+mechanisms; if required facts or approvals are missing, mark the affected
+configuration `BLOCKED` rather than inventing values or omitting a platform.
+
+**Deployment.** Document both launch paths in the [runbook](templates/DEPLOYMENT.md).
+Setup and updates never deploy. Preparing configurations does not provision
+a cluster, select a dev environment or authorize production. Check runtime
+prerequisites only at deployment.
 
 ### Asking questions
 
@@ -405,6 +424,13 @@ report it to the reference maintainer.
       artifact.
 - [ ] Check both README headers and follow both links in each. Compare
       the English and Russian content for equivalent coverage and commands.
+- [ ] For deployable services, include both local configuration checks in
+      the verification procedure. Validate the Compose model (for example,
+      `docker compose config --quiet`) and render K3s manifests locally,
+      checking against local schemas where available. Report each result
+      separately, using `NOT_RUN` with a reason for unavailable checks.
+      Do not start services or contact a cluster for these checks. Static
+      validation is not evidence of a successful launch.
 - [ ] For automatic discovery verify in fresh sessions that the rules load
       once from each selected launch directory. Report the version, directory,
       method and evidence or explicit fallback. Never claim unverified loading.

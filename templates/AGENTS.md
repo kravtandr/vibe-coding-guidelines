@@ -95,6 +95,12 @@ current access and passing pre-deployment gates for the exact revision or
 artifact. Follow the runbook, including post-deployment checks and rollback
 policy.
 
+**Service startup.** Every service intended for deployment MUST have
+version-controlled launch configurations for **both Docker Compose and
+K3s**, even before a live target exists. Keep both in sync with the service
+and document how to run and verify each in `DEPLOYMENT.md`. Preparing both
+does not mean deploying twice; use the target's documented method.
+
 **Dev.** After a substantial change, you MUST deploy the verified revision
 to the project's designated dev environment without asking for approval.
 Judge the combined runtime impact, not diff size: changes to user-visible

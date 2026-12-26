@@ -47,8 +47,10 @@ replace the URL with `/path/to/vibe-coding-guidelines`.
 > and gate matrix. Check existing monitoring. Unless already decided, ask
 > whether I want Prometheus metrics, Grafana dashboards, both or no changes
 > to monitoring. Apply the setup, adding only monitoring changes I approve.
-> Preserve existing instructions and configuration. Record the source
-> revision and verification evidence.
+> For each service intended for deployment, prepare and document both
+> Docker Compose and K3s launch configurations, even if no target exists yet.
+> Do not deploy during setup. Preserve existing instructions and configuration.
+> Record the source revision and verification evidence.
 
 Resolve a tag to its full commit SHA and record that SHA in the adoption
 ADR and provenance header of the installed `AGENTS.md`. Never record a

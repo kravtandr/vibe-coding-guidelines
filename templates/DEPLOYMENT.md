@@ -2,16 +2,38 @@
 
 **Overall runbook state:** <N/A | READY | BLOCKED>
 
-`N/A` means no deployment environment exists; `READY` means all applicable
-sections are complete; `BLOCKED` means at least one is incomplete. Record
-this summary in `AGENTS.md`. It describes documentation, not permission.
+`N/A` means no service is intended for deployment and no deployment target
+exists. `READY` means all applicable launch and environment sections are
+complete; `BLOCKED` means at least one is incomplete. Record this summary
+in `AGENTS.md`. It describes documentation, not permission.
 Assess each deployment against its own section: a blocker confined to a
 different target does not block this one.
 
-<If N/A, keep the rationale and remove the deployment instructions and
-environment sections. Otherwise identify the designated dev target or
-state explicitly that none exists. Mark unresolved facts BLOCKED and name
-what is missing; do not infer the target from a branch name.>
+<If N/A, keep the rationale and omit the remaining sections. Otherwise
+identify the designated dev target or state that none exists. If no live
+target exists yet, keep the service startup instructions and omit unused
+environment sections. Mark unresolved facts BLOCKED and name what is
+missing; do not infer the target from a branch name.>
+
+## Service startup
+
+<Repeat for each service intended for deployment, even before infrastructure
+exists. Omit this section if there are no such services. Reference shared
+configuration rather than copying it.>
+
+### <Service name>
+
+- **Shared inputs:** <image build or pinned reference, dependencies, ports,
+  configuration and secret names, persistent data requirements>
+- **Docker Compose:** <Compose file and exact commands to validate, start,
+  check health and stop without deleting persistent data>
+- **K3s:** <manifest, Kustomize or Helm paths; image availability; context
+  and namespace selection; exact commands to validate, deploy, verify
+  readiness and stop or roll back safely>
+
+<Describe expected results for both paths. If a required path is incomplete,
+mark it BLOCKED and identify the missing information. These instructions do
+not authorize execution.>
 
 ## Execution-time preconditions (checked per deployment, never stored)
 
@@ -48,6 +70,8 @@ Secret *values* must never appear in this file.
 <For a nonexistent target, record why it is N/A and omit its remaining fields.>
 
 - **Destination:** <cluster, host, platform, or service name>
+- **Launch method:** <the method used here and the relevant service steps;
+  do not run both configurations for a single deployment>
 - **Access mechanism:** <named mechanism only, e.g. "OIDC role
   deploy-staging", "secret DEPLOY_KEY in the CI secret store">
 - **Revision/artifact selection:** <how the exact revision or artifact to

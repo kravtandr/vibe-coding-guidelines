@@ -10,6 +10,13 @@ status semantics, or a changed template placeholder contract) is labeled
 **BREAKING** with migration notes; before 1.0 it increments the minor
 version. Editorial changes increment the patch version.
 
+## Changes since v0.2.0
+
+- **BREAKING — service startup:** for each service intended for deployment,
+  keep both Docker Compose and K3s launch configurations. When migrating,
+  reuse existing files, add the missing path and document both in
+  `DEPLOYMENT.md`. No live environment is needed to prepare them.
+
 ## [v0.2.0] — 2026-12-26
 
 ### BREAKING — migration from v0.1.0
