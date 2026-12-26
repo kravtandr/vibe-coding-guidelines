@@ -1,36 +1,34 @@
 <!-- provenance
 source: {{SOURCE_LOCATOR}}
 revision: {{SOURCE_REVISION}}
-reference-release: <release version, e.g. v0.1.0, or "ad hoc source">
+reference-release: <release tag, "unreleased" for an untagged commit, or "ad hoc source">
 templates: AGENTS.md, DEPLOYMENT.md, adr/0000-template.md
 setup-date: <YYYY-MM-DD>
-This header records where these rules came from. It does not grant any
-future setup run permission to overwrite this file.
+This records origin, not permission to overwrite project-owned rules.
 -->
 
 # Agent rules for {{PROJECT_NAME}}
 
-These rules are mandatory for any coding agent working in this
-repository. Values below were resolved at setup; a literal unresolved
-double-curly placeholder token anywhere in this installed file is a
-defect. Every
-gate is resolved to a concrete command or to an explicit status (`N/A` or
-`BLOCKED`) with a rationale — never to an invented or no-op command.
+## Scope and project map
 
-## Scope
+These rules apply repository-wide. <Describe the project, key constraints,
+entry points, components and tests in a few lines. Point to narrower
+rules and commands where applicable.>
 
-<One or two sentences: what this project is and what part of the
-repository these rules govern.>
+Keep permanent rules and commands here. Load only the context needed:
+
+- **Documentation:** <existing paths and when to consult them for
+  architecture, infrastructure and development>. Read `DEPLOYMENT.md`
+  before deploying.
+- **Skills:** <existing skill names and triggers for recurring tasks;
+  omit this bullet if none>. Load a skill only for a matching task.
 
 ## Commands and gates
 
-Run commands exactly as written. Each is non-interactive, reproducible
-from a clean checkout, and returns a non-zero exit status on failure.
-
 | Gate | Configuration | Command or control | Scope | Rationale |
 | --- | --- | --- | --- | --- |
-| Setup | <REQUIRED or N/A> | {{SETUP_COMMAND}} | clean checkout | <why> |
-| Verification procedure | REQUIRED | {{VERIFY_PROCEDURE}} | whole project | <why> |
+| Setup | <REQUIRED, N/A, or BLOCKED> | {{SETUP_COMMAND}} | clean checkout | <why> |
+| Verification procedure | <REQUIRED or BLOCKED> | {{VERIFY_PROCEDURE}} | whole project | <why> |
 | Lint/static analysis | <REQUIRED, N/A, or BLOCKED> | {{LINT_COMMAND}} | <scope> | <why> |
 | Fast tests | <REQUIRED, N/A, or BLOCKED> | {{FAST_TEST_COMMAND}} | <scope> | <why> |
 | Full tests | <REQUIRED, N/A, or BLOCKED> | {{TEST_COMMAND}} | <scope> | <why> |
@@ -39,85 +37,74 @@ from a clean checkout, and returns a non-zero exit status on failure.
 | CI | <REQUIRED, N/A, or BLOCKED> | <workflow or pipeline> | full required scope | <why> |
 | Merge protection | <REQUIRED, N/A, or BLOCKED> | <repository setting> | protected branches | <why> |
 
-This table stores configuration, not results. Never record a per-run
-`PASS`/`FAIL` here; per-run results belong in the completion report of
-the run that produced them and go stale after the next material change.
+Run `REQUIRED` commands exactly as written. `N/A` means inapplicable;
+`BLOCKED` means applicable but not configured. Explain both. Never invent
+a command, substitute a no-op, or store per-run results in this table.
+Report blocked or unavailable checks as `NOT_RUN` with a reason; `N/A`
+has no run result.
 
 ## Behavior rules
 
-**Preservation.** Do not overwrite or revert unrelated user changes. Do
-not replace an existing mechanism because creating a parallel one is
-easier. Before deleting, disabling, or replacing existing project
-configuration, obtain explicit approval.
+**Preservation.** Never overwrite or revert unrelated changes. Reuse existing
+mechanisms; get explicit approval before deleting, disabling or replacing
+configuration.
 
-**Tests.** New or changed executable behavior MUST have appropriate
-automated tests unless the test gate above is explicitly `N/A`. A bug fix
-SHOULD include a regression test that fails without the fix.
+**Project README.** Always maintain two full root versions: `README.md`
+(English, primary) and `README.ru.md` (Russian). Link to both languages
+immediately below each title, including the current language. Update both
+in the same change; keep instructions, examples and commands equivalent.
 
-**Verification before done.** Before reporting work as complete, run the
-verification procedure above and every `REQUIRED` gate affected by the
-change. Evidence is current only when produced after the final material
-change. Report the exact command, exit status, and concise relevant
-output. Never claim remote CI passed without observing the actual run for
-the relevant revision. If any required result is `FAIL` or `NOT_RUN`, do
-not use the words "done", "complete", "fixed", or "passing".
+**Parallel edits.** Use separate Git worktrees when concurrent edits could
+interfere through shared files, generated outputs, the index or branch
+switches. If isolation is needed but unavailable, serialize the changes.
+Read-only work and non-conflicting edits need no extra worktree.
 
-**Baseline failures.** A failure that predates your change stays visible:
-report it as `FAIL (pre-existing)`. Never weaken or skip a failing gate,
-add an unexplained exclusion, or bypass hooks with `--no-verify` or an
-equivalent mechanism.
+**Tests.** New or changed executable behavior MUST have automated tests
+unless the test gate is explicitly `N/A`. Bug fixes SHOULD include a
+regression test that fails without the fix.
 
-**Honesty about facts.** Never invent commands, environment names, URLs,
-credentials, or repository settings. Ask when a required project fact is
-unknown. Never write secret values into files, logs, ADRs, or reports.
+**Verification.** After the last material change, run the verification
+procedure and every affected `REQUIRED` gate when prerequisites allow.
+For each check performed, report the command or control, `PASS` or `FAIL`,
+and evidence (exit code and concise output for commands). Note pre-existing
+failures in the evidence. Never claim success with an applicable blocker,
+failure or missing result. Never weaken checks, add unexplained exclusions
+or bypass hooks with `--no-verify` or equivalent.
+
+Local hooks provide feedback, CI verifies a revision, and branch protection
+or merge rules enforce checks. CI runs the same canonical full commands.
+Only report CI success for an observed run of the exact revision.
+
+**Facts.** Ask rather than invent commands, environments, URLs, credentials
+or repository settings. Never expose secrets in files, logs, ADRs or reports.
 
 ## Architecture decision records
 
-ADR directory: {{ADR_PATH}}
-
-Write an ADR before or together with: a new dependency that establishes
-project-wide or architectural policy; a new framework, database,
-protocol, CI provider, or hook manager; an architecture or
-module-boundary change; a compatibility-breaking public-interface change;
-any other decision that is expensive or risky to reverse. Routine
-dependency updates and easily reversible local choices need no ADR. Use
-the next free identifier in the ADR directory.
-
-## Pre-commit and CI
-
-Pre-commit hooks give fast local feedback; CI verifies a revision in a
-clean environment; only branch protection or merge rules provide actual
-merge enforcement. These are not equivalent, and a green local hook or a
-CI config file proves neither a passing CI run nor merge protection. CI
-runs the same canonical commands recorded in the table above.
+Use the next free identifier in `{{ADR_PATH}}`. Record decisions before or
+with a dependency setting project-wide or architectural policy; a new
+framework, database, protocol, CI provider or hook manager; architecture
+or module-boundary changes; breaking public interface changes; and other
+decisions costly or risky to reverse. Routine updates and easily reversible
+local choices need no ADR.
 
 ## Deployment
 
-Deployment status: {{DEPLOYMENT_STATUS}}
+Overall runbook state: {{DEPLOYMENT_STATUS}}. Guideline setup and updates
+never deploy. Each deployment requires a `READY` target in `DEPLOYMENT.md`,
+current access and passing pre-deployment gates for the exact revision or
+artifact. Follow the runbook, including post-deployment checks and rollback
+policy.
 
-The runbook is `DEPLOYMENT.md`. Setup never deploys. Any deployment
-requires the runbook to be `READY` for the target environment plus
-current access and passing pre-deployment gates for the exact revision.
-Incomplete or ambiguous runbook content means deployment to that
-environment is prohibited.
+**Dev.** After a substantial change, you MUST deploy the verified revision
+to the project's designated dev environment without asking for approval.
+Judge the combined runtime impact, not diff size: changes to user-visible
+UI, behavior, APIs, data handling or effective runtime configuration count.
+Docs, tests, formatting and refactors alone with no runtime impact do not
+trigger deployment. If dev does not exist, skip it. If the target is unclear
+or a prerequisite is missing, do not deploy; report the blocker. Never
+substitute another environment. Report each deployment's revision and
+check results, including failures.
 
-**Dev environment.** When a dev environment exists and its runbook
-section is `READY`, frontend or logic changes that need live
-verification MAY be deployed to dev immediately, on the agent's own
-initiative, without asking for approval. Follow the runbook's dev deploy
-steps and run its post-deployment checks; report each dev deployment
-(revision and check results) in the completion report. If no dev
-environment exists, this permission does not apply.
-
-**Production.** Production deployments happen only on an explicit user
-request — never on the agent's own initiative — and additionally require
-explicit user approval after the destination, revision, command,
-evidence, and rollback plan have been presented. A dev deployment is
-never authorization to deploy the same change to production.
-
-## Monorepo and component scope
-
-Rules in this file apply repository-wide. <If this is a monorepo, list
-component-specific commands or nested rules files here; adding a nested
-rules file requires an explicit scope decision. Otherwise state: "Single
-project; no component-specific rules.">
+**Production.** Require an explicit user request for this deployment and
+separate explicit approval after presenting the target, revision, command,
+evidence and rollback plan. A dev deployment never authorizes production.

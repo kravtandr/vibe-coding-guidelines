@@ -15,35 +15,38 @@ Work through Parts 1–4 in order. Part 1 binds every later step.
 
 ### Status vocabulary
 
-Use these words exactly; never substitute synonyms.
+Use these words exactly. Keep configuration, run results and artifacts separate.
 
-- **Gate configuration** (stored in the installed `AGENTS.md`):
-  `REQUIRED` (applies, has an exact command or control) · `N/A` (genuinely
-  does not apply, with a concrete rationale) · `BLOCKED` (applies, but a
-  command, decision, access right, or configuration is missing).
-- **Per-run gate result** (reported, never stored in `AGENTS.md`):
-  `PASS` · `FAIL` · `NOT_RUN` (not attempted or not safely attemptable,
-  with a reason). Missing tooling is not automatically `N/A`; a no-op such
-  as `true` is never a valid gate.
-- **Artifact status:** `CREATED` · `MERGED` · `UNCHANGED` · `N/A` ·
-  `BLOCKED`.
-- **Overall setup result:**
-  - `COMPLETE` — every required artifact ready, nothing `BLOCKED`, every
-    `REQUIRED` gate has current `PASS` evidence;
-  - `PARTIAL — external actions pending` — every locally executable
-    required artifact and gate is ready; the only remaining items are
-    enumerated owner actions (e.g. first remote CI run, a
-    branch-protection change). This is the expected first-run outcome for
-    a hosted repository and is not a failure;
-  - `PARTIAL — work blocked` — at least one local artifact, decision, or
-    gate is `BLOCKED`, `FAIL`, or `NOT_RUN` independently of external
-    owner actions;
-  - `BLOCKED` — no useful safe project change could be made;
-  - `NO-OP` — a repeated run needed no file changes, nothing is `BLOCKED`,
-    and every `REQUIRED` gate has a current `PASS` result.
+| Gate configuration in `AGENTS.md` | Meaning | Result in this run's report |
+| --- | --- | --- |
+| `REQUIRED` | Applicable, with an exact command or control. | `PASS` or `FAIL` from observation; `NOT_RUN` with reason if not attempted or not observable. |
+| `BLOCKED` | Applicable, but the command, control or configuration cannot yet be established. State what is missing. | `NOT_RUN` with the blocker. |
+| `N/A` | Genuinely inapplicable. Record why. | Leave the result empty (`—`), not `PASS` or `NOT_RUN`. |
 
-For any `PARTIAL` or `BLOCKED` result you MUST NOT use the words "done",
-"complete", "fixed", or "passing".
+A missing tool never makes a gate `N/A`. When the command is known but
+cannot run in this session, keep `REQUIRED` and report `NOT_RUN`. A command
+that actually runs and fails is `FAIL`, even if the failure predates setup;
+put that qualification in Evidence. A no-op such as `true` is not a gate.
+
+**Artifact status:** `CREATED` · `MERGED` · `UNCHANGED` · `N/A` · `BLOCKED`.
+The deployment file's artifact status is separate from the runbook's
+`READY` / `BLOCKED` / `N/A` state.
+
+**Overall setup result:** take the first matching case:
+
+1. `BLOCKED` — a source or safety prerequisite stops all useful setup work.
+2. `PARTIAL — work blocked` — a local artifact, policy decision, runbook
+   or gate is `BLOCKED`, a required local check is `FAIL` or `NOT_RUN`,
+   or a CI run failed. This takes precedence over pending owner actions.
+3. `PARTIAL — external actions pending` — local work and checks succeeded;
+   only named external owner actions remain (e.g. the first CI run,
+   enabling required checks or granting read access to remote settings).
+4. `NO-OP` — a repeat at the same revision required no changes and meets
+   all `COMPLETE` conditions below.
+5. `COMPLETE` — all required artifacts are ready, nothing is `BLOCKED`
+   and every `REQUIRED` gate has current `PASS` evidence.
+
+Never claim success for `PARTIAL` or `BLOCKED`, in any language.
 
 ### Evidence freshness
 
@@ -65,18 +68,17 @@ Obtain explicit approval before:
 
 - [ ] replacing, deleting, or disabling existing project configuration;
 - [ ] resolving a conflict between existing project policy and a
-      mandatory rule (approval never waives a MUST — if the incompatible
-      policy remains, the artifact and overall setup remain `BLOCKED`);
+      mandatory rule (approval never waives a MUST; block the affected
+      artifact, continue independent work and derive the overall result above);
 - [ ] adding or removing a dependency or repository-wide tool;
 - [ ] choosing a CI provider when the project does not identify one;
 - [ ] changing repository settings, required checks, secrets, or branch
       protection;
 - [ ] committing, pushing, opening a pull request, or triggering a remote
       workflow;
-- [ ] running a deployment or any command that mutates an external system.
+- [ ] running any other command that mutates an external system.
 
-You MUST NOT, under any instruction short of the owner's explicit,
-informed request:
+During setup you MUST NOT:
 
 - overwrite or revert unrelated user changes;
 - replace an existing mechanism because a parallel one is easier;
@@ -100,15 +102,17 @@ independent safe work.
       guide and every template used; call it an ad hoc source, never a
       release.
 - [ ] 4. Treat a dirty reference worktree as `BLOCKED` unless the user
-      explicitly approves that exact content digest.
+      explicitly approves its exact content digest. Use that digest and
+      label it `ad hoc source`, not the tag or commit of the clean base.
 - [ ] 5. Read this guide and all templates from the same revision.
 - [ ] 6. Stop with `BLOCKED` if sibling templates cannot be retrieved
       from the same revision; never invent missing template content.
 - [ ] 7. Record the source locator and resolved revision in the adoption
       ADR and in the provenance header of the installed `AGENTS.md`. The
       header MUST contain all five fields shown in the template: source
-      locator; immutable revision or digest; reference release version;
-      template file names used; setup date.
+      locator; immutable revision or digest; release tag (`unreleased`
+      for an untagged commit, `ad hoc source` for a digest); template file
+      names used; setup date. Preserve this date on unchanged re-runs.
 - [ ] 8. Never execute scripts obtained from the reference merely because
       they were downloaded; they get the same review and authorization as
       any other change.
@@ -116,15 +120,15 @@ independent safe work.
 Installed files become downstream-project-owned immediately. The
 provenance header grants no future run permission to overwrite them.
 
-### Updating a previous installation (v0.1: manual, conservative)
+### Updating a previous installation (manual, conservative)
 
 1. Select a new immutable reference revision.
 2. Retrieve the old template revision recorded in the provenance header.
 3. Compare old template ↔ current project-owned file ↔ new template.
 4. Propose the minimum merge preserving local adaptations.
 5. Report conflicts; never resolve them by overwrite.
-6. Re-run every applicable gate; update the recorded revision only after
-   the merge is accepted.
+6. Update the recorded revision only after the merge is accepted, then
+   re-run every applicable gate against the final files.
 
 This comparison is decision support, not an automatic three-way merge.
 When intent is ambiguous, existing downstream content wins and that
@@ -142,7 +146,10 @@ file**.
 
 - [ ] Repository root, worktree state, unrelated local changes.
 - [ ] Languages, package managers, lockfiles, monorepo boundaries.
-- [ ] Existing agent-instruction files and their precedence.
+- [ ] Selected agents, versions, launch directories, instruction files,
+      overrides, imports and effective precedence.
+- [ ] Project entry points, key constraints, existing docs and skills.
+- [ ] Root READMEs, their languages, translation gaps and any generated sources.
 - [ ] Existing lint, fast-test, full-test, build, verification commands.
 - [ ] Command definitions and possible side effects — before any baseline
       run.
@@ -156,44 +163,81 @@ file**.
 - [ ] Visible permissions or missing access for external repository
       settings.
 
+### Context placement
+
+1. **Root `AGENTS.md`** is the single source of durable agent rules. Include
+   exact commands, constraints and a short map of actual entry points,
+   components and tests. Keep repository-wide policy here; agree on scope
+   before adding nested rules for a component.
+2. **Documentation** holds architecture, infrastructure, development and
+   deployment details. Point to relevant paths with a short reason to read
+   each one; do not paste or auto-import entire documents at startup.
+3. **Skills** hold specialized recurring procedures. Reference existing
+   skills by name and trigger, loading only the one needed for a task. Do
+   not invent paths or require a skill installation. Keep essential rules
+   usable without skills.
+
+Use ordinary links or code-formatted paths for on-demand context, not
+Claude's eager `@path` imports. Omit absent optional references. Preserve
+project-owned material; moving existing content needs owner approval.
+
+### Project READMEs
+
+Every project MUST have two complete root READMEs: `README.md` is the
+primary English version and `README.ru.md` is the Russian version. Put
+this language switcher immediately below the title in **both** files:
+
+```markdown
+[English](README.md) · [Русский](README.ru.md)
+```
+
+Keep both links clickable, including the current language. Translate the
+full content, not just a summary. Keep both versions in sync in the same
+change. Preserve commands, paths, examples and existing project details.
+If neither file exists, use verified project facts. If migration would
+lose content or overwrite a conflicting translation, preserve the files
+and report the affected artifact `BLOCKED` pending an owner decision.
+
 ### Agent-rule placement
 
-Every project receives root `AGENTS.md`, and it remains the single
-source of rule content no matter how many agents the project uses. When
-several agents are in use (for example Codex CLI and Claude Code in the
-same repository), evaluate this table once per selected agent surface:
-agents that discover `AGENTS.md` natively get nothing extra, and every
-other selected agent gets only the smallest verified adapter that
-*references* `AGENTS.md` — an adapter or mirror must never fork or
-reword the rules. Before relying on any agent-specific path, verify it
-against current primary documentation (see
-`docs/adr/0002-baseline-agent-surface.md` for the surfaces verified for
-this release).
+Create a missing root `AGENTS.md` from the template. Apply the artifact
+rules in Part 3 to existing files. Equivalent content includes the required
+provenance header; merge missing fields without duplicating policy.
+
+For each selected agent and normal launch directory, check the installed
+version and current primary documentation. Verify the actual loaded files
+in a fresh session after setup; file existence is not proof of discovery.
+See [ADR-0003](docs/adr/0003-agent-instruction-discovery.md).
+
+- **Codex CLI:** check the path from the project root to the working
+  directory. `AGENTS.override.md` takes precedence over `AGENTS.md` at the
+  same level. Check the combined project instructions budget (32 KiB by
+  default) and the effective rules, not just the root file.
+- **Claude Code:** from `2.1.277`, prefer native `AGENTS.md` discovery when
+  available. By default a `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`
+  in the launch directory or an ancestor can suppress direct loading. Check
+  **Project instructions**, imports and session restrictions. Inspect
+  `/memory` or `/context all` where supported. Do not change personal settings.
 
 | Detected state | Required behavior |
 | --- | --- |
-| Root `AGENTS.md` is absent | Create it from the canonical template. |
-| Root `AGENTS.md` already contains equivalent rules | Preserve it and report `UNCHANGED`; do not duplicate rules. |
-| Root `AGENTS.md` contains compatible project-owned rules | Merge the minimum missing requirements and preserve all project-specific content. |
-| Existing rules conflict with a mandatory requirement | Preserve the file, report the exact conflict, request a decision; mark only that artifact `BLOCKED`. |
-| Selected agent natively discovers `AGENTS.md` | Do not create an agent-specific duplicate. |
-| Selected agent supports importing `AGENTS.md` from its own rules file | Add the smallest supported adapter while preserving existing content. |
-| Selected agent requires a separate file and has no import mechanism | Create a compact mirror only after verifying the exact official target; record the duplication risk. |
-| Agent support or target path is unknown | Keep `AGENTS.md`; do not guess a filename. If automatic discovery is required, mark the adapter `BLOCKED`; otherwise record explicit prompting and report the adapter `N/A`. |
-| Repository is a monorepo | Keep repository-wide policy at the root; require an explicit scope decision before adding nested rules. |
+| Root rules load natively or through an existing import | No new adapter. Preserve working imports and project-specific instructions. |
+| Root rules do not load, but a supported import works | Add the smallest relative import once, preserving existing content. For Claude Code, put `@AGENTS.md` on its own line in root `CLAUDE.md` (also for older clients). Verify again. |
+| Discovery is unknown or no supported import works | Never guess a path or create a separate copy. If automatic loading is required, mark the integration `BLOCKED`; otherwise document explicit prompting to read `AGENTS.md` and report the adapter `N/A`. |
 
 ### Gate applicability
 
 | Gate | `N/A` is valid when | `BLOCKED` examples |
 | --- | --- | --- |
+| Setup | No preparation is needed after checkout. | A safe setup command has not been identified. |
 | Verification procedure | Never | Required commands or their safe order are unknown. |
-| Lint/static analysis | No meaningful machine-checkable artifacts exist. | A checker is needed but not selected or available. |
+| Lint/static analysis | No meaningful machine-checkable artifacts exist. | No checker or command has been selected. |
 | Fast tests | No executable behavior, or no reliable fast subset exists and the full suite exceeds the agreed local budget. | A reliable fast scope is expected but not selected. |
-| Full tests | The repository has no executable behavior. | Tests should exist but the framework, command, or environment is missing. |
-| Build/typecheck/package | The project has no build-like or type-check step. | A required command or environment is unknown. |
+| Full tests | The repository has no executable behavior. | Tests should exist but the framework, command or required environment is undefined. |
+| Build/typecheck/package | The project has no build-like or type-check step. | A required command or environment is undefined. |
 | Pre-commit | The project is not maintained in Git. | Shared hook configuration or activation is unresolved. |
 | CI | The repository is explicitly local-only or archived. | Provider is unknown or configuration cannot be validated. |
-| Merge protection | The repository has no collaborative merge workflow. | CI exists but required checks or repository settings are not verified. |
+| Merge protection | The repository has no collaborative merge workflow. | The required checks or target branches are undefined. |
 
 ### Command contract
 
@@ -202,21 +246,23 @@ a clean checkout, and return a non-zero exit status on failure. CI MUST
 use the same canonical full commands documented in the installed
 `AGENTS.md`.
 
-Resolve each template value per this table. Every value resolves to a
-concrete value or an explicit status (`N/A`/`BLOCKED`) with a rationale;
-a literal unresolved double-curly token in an installed file is a defect.
+Resolve every prompt in instantiated files, including angle-bracket guidance.
+For gates put the status in Configuration; for `N/A` or `BLOCKED` put `—` in
+Command or control and explain why in Rationale. Never leave unresolved tokens in
+installed files. Use the runbook's own states for deployment, not gate
+results.
 
 | Value | Meaning | Resolution rule |
 | --- | --- | --- |
 | `{{PROJECT_NAME}}` | Human-readable project name | From the repository or owner; never guessed branding. |
 | `{{SOURCE_LOCATOR}}` | Reference repository URL or local path | Exactly what the user supplied. |
 | `{{SOURCE_REVISION}}` | Immutable commit SHA or content digest | Resolved per Part 1 source rules. |
-| `{{SETUP_COMMAND}}` | Prepares a clean checkout for verification | `N/A` only when no setup is required; missing or unsafe setup is `BLOCKED`. |
+| `{{SETUP_COMMAND}}` | Prepares a clean checkout for verification | `N/A` only when no setup is required; `BLOCKED` if no safe command is known. |
 | `{{LINT_COMMAND}}` | Lint/static analysis | Reuse the project-native linter; see applicability table. |
 | `{{FAST_TEST_COMMAND}}` | Reliable affected-test scope | Use the project's reliable fast scope; if none exists, use the full suite when it fits the documented local budget (default 60 seconds unless the owner records another value). If neither fits, fast tests are `N/A` with rationale and full tests remain required in CI. A narrow changed-file heuristic that can miss affected behavior is forbidden. |
 | `{{TEST_COMMAND}}` | Full test suite | See applicability table. |
 | `{{BUILD_COMMAND}}` | Build/typecheck/package | See applicability table. |
-| `{{VERIFY_PROCEDURE}}` | Always `REQUIRED` | Preferably one exact aggregate command; otherwise an explicit ordered list of every applicable full local command. A docs-only project may mark tests and build `N/A`, but its procedure still runs Markdown, link, or structural checks. |
+| `{{VERIFY_PROCEDURE}}` | Always applicable | `REQUIRED` with an aggregate command or an ordered list covering all applicable full local checks; `BLOCKED` if commands or safe order are unresolved. Never `N/A`: docs-only projects still need Markdown, link or structural checks. |
 | `{{ADR_PATH}}` | Project ADR directory | Reuse the existing convention; otherwise `docs/adr/`. |
 | `{{DEPLOYMENT_STATUS}}` | Overall runbook state | `N/A`, `READY`, or `BLOCKED` per `DEPLOYMENT.md`. |
 
@@ -253,40 +299,42 @@ external changes still need explicit approval per Part 1.
 ### Phase 5 checklist — artifacts
 
 - [ ] Create or minimally merge root `AGENTS.md` (canonical template).
-- [ ] Create only the selected, verified compatibility adapters.
-- [ ] Create or merge `DEPLOYMENT.md`; mark missing operational facts
-      `BLOCKED`.
-- [ ] Reuse the existing hook manager; if absent and applicable, use an
-      available native mechanism or leave the hook `BLOCKED` until a new
-      tool is approved.
-- [ ] Create or extend CI using the same canonical commands.
+- [ ] Create or update both root READMEs per Part 2. Report each file as
+      a separate required artifact.
+- [ ] Fill the short project map and verify on-demand documentation paths
+      and skill triggers. Add only necessary import adapters.
+- [ ] Create or merge `DEPLOYMENT.md`. Identify the designated dev
+      environment or its confirmed absence. Mark missing facts `BLOCKED`;
+      do not override conflicting approval policies. Match the overall
+      runbook state in `AGENTS.md`.
+- [ ] When pre-commit applies, reuse the existing hook manager or an
+      available native mechanism. If a new tool is necessary, leave the
+      hook `BLOCKED` until approved.
+- [ ] When CI applies, create or extend it using the same canonical commands.
 - [ ] Preserve all unrelated files and project-owned content.
 
 ### Artifact decision table
 
 | Detected state | Required action | Expected status |
 | --- | --- | --- |
-| Target absent | Create from the relevant template; resolve every applicable placeholder. | `CREATED` |
+| Target absent | Use the relevant template where provided or verified project facts for READMEs. Resolve every applicable placeholder. | `CREATED` |
 | Equivalent configuration exists | Preserve it; no duplicate. | `UNCHANGED` |
 | Compatible project-owned configuration exists | Merge the minimum required changes. | `MERGED` |
 | Existing configuration conflicts with a mandatory rule | Preserve it; request a decision. | `BLOCKED` |
 | Target is generated or externally managed | Modify its declared source; if the source is unknown, do not edit either file. | `UNCHANGED`, `MERGED`, or `BLOCKED` |
 | Existing CI or hook manager exists | Preserve an equivalent setup; otherwise extend, never parallel. | `UNCHANGED`, `MERGED`, or `BLOCKED` |
 | A required gate needs a new dependency | Propose it with alternatives; ADR per triggers; wait for approval. | `BLOCKED` until approved |
-| CI platform cannot be determined | Do not guess or generate multiple platform configs. | `BLOCKED` |
+| CI applies but the platform cannot be determined | Do not guess or generate multiple platform configs. | `BLOCKED` |
 | ADR numbering already exists | Use the next free identifier. | `CREATED` or `UNCHANGED` |
 | No deployment target exists | Create or preserve a runbook recording why deployment is `N/A`. | Artifact as appropriate; runbook `N/A` |
-| Deployment exists but facts are incomplete | Create or merge the runbook; preserve explicit blockers; prohibit deployment. | Artifact `CREATED`/`MERGED`; runbook `BLOCKED` |
+| Deployment exists but facts are incomplete | Preserve explicit blockers; prohibit deployment to affected targets. | Artifact `CREATED`/`MERGED`/`UNCHANGED`; runbook `BLOCKED` |
 | Setup re-run after local adaptation | Preserve local content; report ambiguous changes. | `UNCHANGED`, `MERGED`, or `BLOCKED` |
 
 ### Hard-gate policies
 
-**Tests and verification-before-done.** New or changed executable
-behavior MUST have appropriate automated tests unless the test gate is
-explicitly `N/A`; bug fixes SHOULD include a regression test that fails
-without the fix. Each reported gate includes the exact command or
-control, exit status, and concise relevant output. Never claim remote CI
-passed without observing the actual run for the relevant revision.
+**Tests and verification.** Apply the [behavior rules](templates/AGENTS.md#behavior-rules)
+and report evidence using Part 1. Never claim remote CI passed without
+observing a successful run for the relevant revision.
 
 **ADR triggers.** As listed in [templates/adr/0000-template.md](templates/adr/0000-template.md).
 
@@ -310,15 +358,16 @@ ignored exit codes, and conditional skips for required gates; use
 least-privilege permissions and immutable third-party references where
 supported; extend an existing workflow rather than duplicate it; validate
 syntax locally with a provider-supported validator when available. A CI
-file alone does not prove merge protection: if remote settings cannot be
-inspected or changed, report CI as configured, merge enforcement as
-`BLOCKED`, name the missing inspection or authority, and give the exact
-owner action.
+file alone does not prove merge protection. If the expected control is
+known but cannot be inspected, report `REQUIRED` / `NOT_RUN`. If observed
+but not enforced, report `REQUIRED` / `FAIL`. Name the exact owner action.
+If the required control is not yet defined, use `BLOCKED` / `NOT_RUN`.
 
-**Deployment.** Setup never deploys. Assess the runbook for completeness
-only, per [templates/DEPLOYMENT.md](templates/DEPLOYMENT.md); execution
-preconditions and production approval are checked per deployment request
-and are never satisfied by setup itself.
+**Deployment.** Setup and updates never deploy. Install the substantial-change
+dev rule from [templates/AGENTS.md](templates/AGENTS.md) and assess only
+runbook completeness per [templates/DEPLOYMENT.md](templates/DEPLOYMENT.md).
+Do not ask for per-deployment dev approval or infer production approval.
+Runtime prerequisites are checked at deployment, not stored as readiness.
 
 ### Asking questions
 
@@ -335,16 +384,21 @@ report it to the reference maintainer.
 
 - [ ] Unresolved-placeholder and structural checks over every installed
       artifact.
-- [ ] Every `REQUIRED` local executable gate, capturing command, exit
-      status, concise output.
-- [ ] The pre-commit entrypoint via the normal hook-manager invocation —
+- [ ] Check both README headers and follow both links in each. Compare
+      the English and Russian content for equivalent coverage and commands.
+- [ ] For automatic discovery verify in fresh sessions that the rules load
+      once from each selected launch directory. Report the version, directory,
+      method and evidence or explicit fallback. Never claim unverified loading.
+- [ ] Every `REQUIRED` local executable gate, including verification,
+      capturing command, exit status and concise output. Report blocked
+      prerequisites rather than attempting dependent checks unsafely.
+- [ ] When `REQUIRED`, the pre-commit entrypoint via the normal hook manager —
       no dummy commit.
 - [ ] Provider-native CI syntax validation when available. This verifies
       the CI *artifact*, not the CI *gate*: CI is `PASS` only after the
-      relevant remote run is observed; merge protection is `PASS` only
-      after its current repository setting is observed.
+      relevant remote run succeeds; merge protection is `PASS` only
+      when the required checks are currently enforced.
 - [ ] Command consistency between local documentation, hooks, and CI.
-- [ ] The full verification procedure.
 - [ ] Read-only inspection of `REQUIRED` remote controls when access
       permits.
 - [ ] A second same-revision setup evaluation confirming no additional
@@ -368,7 +422,7 @@ BLOCKED | NO-OP>, one sentence of justification.
 
 ### Source and provenance
 Source locator, immutable revision or digest, reference release,
-selected agent targets.
+selected agents, versions, working directories and instruction-loading evidence.
 
 ### Artifacts
 | Artifact | Status | Notes |

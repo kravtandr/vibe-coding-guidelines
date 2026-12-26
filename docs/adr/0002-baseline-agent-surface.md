@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted
+Superseded for v0.2 by [ADR-0003](0003-agent-instruction-discovery.md).
+The observations below describe the July 2026 versions only.
 
 Date: 2026-07-13
 

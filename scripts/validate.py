@@ -7,7 +7,7 @@ Stdlib-only. Canonical local verification command:
 
 Checks (rationale in docs/adr/0001-reference-validation-tooling.md):
 
-- required file structure;
+- required file structure and language links below both README titles;
 - unexpected ``{{...}}`` placeholders, and known placeholders outside the
   locations allowed to carry them;
 - placeholder consistency between templates/AGENTS.md and AGENTS-GUIDE.md;
@@ -41,9 +41,10 @@ KNOWN_PLACEHOLDERS = {
     "{{DEPLOYMENT_STATUS}}",
 }
 
-# Minimum target structure from the design spec, plus LICENSE.
+README_LANGUAGES = {"README.md": "English", "README.ru.md": "Русский"}
+
 REQUIRED_FILES = [
-    "README.md",
+    *README_LANGUAGES,
     "LICENSE",
     "AGENTS-GUIDE.md",
     "CHANGELOG.md",
@@ -52,6 +53,7 @@ REQUIRED_FILES = [
     "templates/adr/0000-template.md",
     "docs/adr/0001-reference-validation-tooling.md",
     "docs/validation/v0.1.0.md",
+    "docs/validation/v0.2.0.md",
 ]
 
 # Internal working documents (specs, plans) are not release artifacts.
@@ -64,7 +66,7 @@ PLACEHOLDER_ALLOWED_FILES = ("AGENTS-GUIDE.md",)
 
 PLACEHOLDER_RE = re.compile(r"\{\{[^{}\n]+\}\}")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
-URL_RE = re.compile(r"https?://[^\s)>\"\]]+")
+URL_RE = re.compile(r'https?://[^\s)>"\]`]+')
 
 
 def markdown_files(root: Path) -> list[Path]:
@@ -84,11 +86,24 @@ def find_placeholders(text: str) -> set[str]:
 
 
 def check_structure(root: Path) -> list[str]:
-    return [
+    errors = [
         f"ERROR: {rel}: required file is missing"
         for rel in REQUIRED_FILES
         if not (root / rel).is_file()
     ]
+    links = [f"[{lang}]({name})" for name, lang in README_LANGUAGES.items()]
+    for name in README_LANGUAGES:
+        path = root / name
+        if not path.is_file():
+            continue  # Already reported as missing.
+        text = path.read_text(encoding="utf-8")
+        lines = (line.strip() for line in text.splitlines() if line.strip())
+        title = next(lines, "")
+        header = next(lines, "") if title.startswith("# ") else ""
+        for link in links:
+            if link not in header:
+                errors.append(f"ERROR: {name}: expected {link} below the title")
+    return errors
 
 
 def check_placeholders(root: Path) -> list[str]:

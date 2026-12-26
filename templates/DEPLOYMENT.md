@@ -2,35 +2,34 @@
 
 **Overall runbook state:** <N/A | READY | BLOCKED>
 
-State semantics: `N/A` — no deployment environment exists (keep the
-rationale below); `READY` — every applicable environment section below is
-complete; `BLOCKED` — at least one applicable environment is incomplete.
-Runbook state describes documentation completeness only. It is never
-permission to deploy.
+`N/A` means no deployment environment exists; `READY` means all applicable
+sections are complete; `BLOCKED` means at least one is incomplete. Record
+this summary in `AGENTS.md`. It describes documentation, not permission.
+Assess each deployment against its own section: a blocker confined to a
+different target does not block this one.
 
-<If overall state is N/A, state why no deployment target exists and
-delete the environment sections. If BLOCKED, each incomplete item below
-must be explicitly marked BLOCKED with what is missing.>
+<If N/A, keep the rationale and remove the deployment instructions and
+environment sections. Otherwise identify the designated dev target or
+state explicitly that none exists. Mark unresolved facts BLOCKED and name
+what is missing; do not infer the target from a branch name.>
 
 ## Execution-time preconditions (checked per deployment, never stored)
 
-Every concrete deployment request additionally requires, at that moment:
+Guideline setup and updates never deploy. Every deployment, including
+automatic dev deployment, requires a `READY` target section, current
+access and credentials, passing pre-deployment gates for the exact
+revision or artifact, and an open change window if the project defines one.
 
-- current access and valid credentials for the exact target;
-- passing pre-deployment gates for the exact revision or artifact;
-- an applicable change window, if the project defines one;
-- for a dev environment: no per-request user approval — when the dev
-  section below is `READY`, an agent may deploy frontend or logic
-  changes that need live verification to dev on its own initiative
-  (authorization comes from the project's agent rules; all other
-  preconditions above still apply, as do the dev deploy steps and
-  post-deployment checks);
-- for production: an explicit user request for this specific deployment,
-  a verified test or staging deployment when this project
-  requires it, a documented rollback plan, and explicit user approval
-  given after the destination, revision, command, evidence, and rollback
-  plan have been presented. A completed dev deployment never substitutes
-  for production approval.
+- **Dev:** apply the substantial-change rule in `AGENTS.md`. When triggered,
+  deploy automatically without a separate user request or approval. Do not
+  substitute staging or production. If blocked, report why instead of
+  bypassing checks. Report the revision and post-deployment results.
+- **Production:** require an explicit user request for this deployment,
+  verified staging or test deployment if required, a rollback plan and
+  explicit user approval **after** presenting the destination, revision,
+  command, evidence and rollback plan. Dev deployment is not approval.
+- **Other environments:** use their own approval requirements; the dev
+  rule applies only to the designated dev target.
 
 Deployment is prohibited while any applicable placeholder, `TODO`,
 ambiguous step, unknown target, unknown artifact, missing rollback,
@@ -42,7 +41,11 @@ Secret *values* must never appear in this file.
 
 ## Environment: <name, e.g. staging>
 
+**Role:** <dev, production, or the project's other environment role>
+
 **State:** <READY | BLOCKED | N/A>
+
+<For a nonexistent target, record why it is N/A and omit its remaining fields.>
 
 - **Destination:** <cluster, host, platform, or service name>
 - **Access mechanism:** <named mechanism only, e.g. "OIDC role
@@ -70,12 +73,10 @@ them.>
 
 ### Approval requirements
 
-<Who must approve deployments to this environment and how approval is
-recorded. For production this always includes an explicit user request
-and explicit user approval at request time. For a `READY` dev
-environment, agent-initiated deployment of changes needing live
-verification requires no per-request approval.>
+<State the applicable policy above and any existing controls. For automatic
+substantial dev changes no user approval is required. For production record
+how the explicit request and subsequent approval are verified.>
 
 <Repeat the "Environment" section per environment. Delete angle-bracket
-prompts when instantiating; an unresolved prompt means this runbook is
-BLOCKED.>
+prompts when instantiating; an unresolved prompt blocks its section
+and makes the overall state BLOCKED.>
