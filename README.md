@@ -13,9 +13,9 @@ agent-facing setup guide plus canonical templates. It is **not** an
 application template, a project generator, an installer CLI, or a
 synchronization service.
 
-**v0.2.0 is in preparation, not a published tag.** The `v0.1.0` tag
-contains the earlier rules. See [migration notes](CHANGELOG.md) before
-updating an existing project, especially its dev deployment policy.
+**Current release: `v0.2.0` (2026-12-26).** Use this version for new projects.
+If upgrading from `v0.1.0`, read the [migration notes](CHANGELOG.md),
+especially the changes to automatic dev deployment.
 
 ## What applying it gives a project
 
@@ -38,12 +38,11 @@ updating an existing project, especially its dev deployment policy.
 
 ## How to apply it
 
-Replace `<reviewed-commit-SHA>` with the full SHA of the reviewed version.
-Once published, its annotated tag can be used instead. For a remote source,
-replace the local path with `https://github.com/kravtandr/vibe-coding-guidelines`.
+Give your coding agent the following prompt. For a local checkout,
+replace the URL with `/path/to/vibe-coding-guidelines`.
 
 > Use the AI-assisted development guidelines from
-> `/path/to/vibe-coding-guidelines` at revision `<reviewed-commit-SHA>`.
+> `https://github.com/kravtandr/vibe-coding-guidelines` at tag `v0.2.0`.
 > Read `AGENTS-GUIDE.md`, audit this project, show the proposed artifacts
 > and gate matrix, then apply the setup. Preserve existing instructions
 > and configuration. Record the source revision and verification evidence.

@@ -10,7 +10,7 @@ status semantics, or a changed template placeholder contract) is labeled
 **BREAKING** with migration notes; before 1.0 it increments the minor
 version. Editorial changes increment the patch version.
 
-## [Unreleased] — v0.2.0
+## [v0.2.0] — 2026-12-26
 
 ### BREAKING — migration from v0.1.0
 
